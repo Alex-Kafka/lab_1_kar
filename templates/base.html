@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}RealEstateDB{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Cormorant+Garamond:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f5efe6;
+        --paper: #fffdf8;
+        --text: #1f2326;
+        --muted: #69727b;
+        --line: #dfd4c6;
+        --brand: #ad3c2d;
+        --brand-2: #194f61;
+        --ok: #1f7a5b;
+        --warn: #915d17;
+        --danger: #a42f2f;
+        --radius: 20px;
+        --shadow: 0 22px 44px rgba(30, 30, 20, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Manrope', sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 12% 12%, rgba(173, 60, 45, 0.18), transparent 32%),
+          radial-gradient(circle at 88% 0%, rgba(25, 79, 97, 0.15), transparent 30%),
+          linear-gradient(135deg, #f8f2ea 0%, #f2ede5 45%, #efe6d7 100%);
+        min-height: 100vh;
+      }
+
+      .shell {
+        width: min(1100px, calc(100% - 2rem));
+        margin: 1.25rem auto 2.5rem;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .brand {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(1.75rem, 3vw, 2.5rem);
+        letter-spacing: 0.02em;
+        margin: 0;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: clamp(1rem, 2vw, 1.7rem);
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0 0 0.65rem;
+        line-height: 1.2;
+      }
+
+      h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+      }
+
+      h2 {
+        font-size: 1.25rem;
+      }
+
+      p {
+        margin: 0 0 0.65rem;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        gap: 0.9rem;
+      }
+
+      .grid.cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid.cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .section {
+        padding-top: 0.3rem;
+      }
+
+      .section + .section {
+        margin-top: 1rem;
+        border-top: 1px dashed var(--line);
+        padding-top: 1rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.86rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        margin-bottom: 0.35rem;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid #c8bfb1;
+        border-radius: 12px;
+        padding: 0.7rem 0.78rem;
+        font-size: 0.97rem;
+        font-family: inherit;
+        background: #fffdfb;
+      }
+
+      textarea {
+        min-height: 90px;
+        resize: vertical;
+      }
+
+      .actions {
+        display: flex;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+        margin-top: 1rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        border-radius: 12px;
+        border: 1px solid transparent;
+        background: var(--brand);
+        color: #fff;
+        text-decoration: none;
+        padding: 0.72rem 1rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn:hover {
+        filter: brightness(0.95);
+      }
+
+      .btn.alt {
+        background: var(--brand-2);
+      }
+
+      .btn.ghost {
+        background: transparent;
+        color: var(--text);
+        border-color: #b8ac9b;
+      }
+
+      .flash {
+        border-radius: 12px;
+        border: 1px solid transparent;
+        padding: 0.65rem 0.85rem;
+        margin-bottom: 0.7rem;
+        font-weight: 600;
+      }
+
+      .flash.success {
+        background: #ebf8f2;
+        color: var(--ok);
+        border-color: #b7e6d2;
+      }
+
+      .flash.error {
+        background: #fff1f1;
+        color: var(--danger);
+        border-color: #efc2c2;
+      }
+
+      .flash.info {
+        background: #edf7ff;
+        color: #1f5f84;
+        border-color: #c8e3f5;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 0.22rem 0.6rem;
+        font-size: 0.8rem;
+        background: #efe6d8;
+      }
+
+      .list-clean {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .list-clean li {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0.65rem 0.75rem;
+        background: #fff;
+      }
+
+      .list-clean li + li {
+        margin-top: 0.6rem;
+      }
+
+      @media (max-width: 960px) {
+        .grid.cols-2,
+        .grid.cols-3 {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    <div class="shell">
+      <div class="topbar">
+        <div>
+          <p class="brand">RealEstateDB</p>
+          <p class="subtitle">Управление объектами, заявками и публикацией</p>
+        </div>
+        <a class="btn ghost" href="{{ url_for('main.index') }}">Админ-панель</a>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="flash {{ category }}">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

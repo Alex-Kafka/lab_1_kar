@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Объявление №{{ zayavka.kod }} — документ</title>
+    <style>
+      :root {
+        --text: #151515;
+        --muted: #5f5f5f;
+        --line: #d7d7d7;
+        --panel: #f7f7f7;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      @page {
+        size: A4;
+        margin: 14mm;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Times New Roman", Georgia, serif;
+        color: var(--text);
+        background: #ececec;
+      }
+
+      .toolbar {
+        width: 210mm;
+        max-width: calc(100vw - 1rem);
+        margin: 0.8rem auto 0;
+        display: flex;
+        gap: 0.5rem;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .toolbar-left,
+      .toolbar-right {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+
+      .btn {
+        border: 1px solid #222;
+        background: #fff;
+        color: #111;
+        text-decoration: none;
+        padding: 0.35rem 0.7rem;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+
+      .sheet {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 0.6rem auto 1rem;
+        background: #fff;
+        box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12);
+        padding: 14mm;
+      }
+
+      .head {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        border-bottom: 2px solid #000;
+        padding-bottom: 0.5rem;
+      }
+
+      .title {
+        margin: 0 0 0.2rem;
+        font-size: 20pt;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11pt;
+      }
+
+      .section {
+        margin-top: 0.8rem;
+        border: 1px solid var(--line);
+      }
+
+      .section-title {
+        margin: 0;
+        padding: 0.35rem 0.5rem;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+        font-size: 12pt;
+      }
+
+      .section-content {
+        padding: 0.5rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.45rem 0.9rem;
+      }
+
+      .field {
+        margin: 0;
+        font-size: 11pt;
+      }
+
+      .field-label {
+        color: var(--muted);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        border: 1px solid var(--line);
+        padding: 0.35rem 0.45rem;
+        font-size: 10.5pt;
+        text-align: left;
+      }
+
+      th {
+        background: #f4f4f4;
+      }
+
+      .sum {
+        margin-top: 0.5rem;
+        text-align: right;
+        font-size: 11.5pt;
+      }
+
+      .footer {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        font-size: 10.5pt;
+      }
+
+      .signature {
+        margin-top: 1.2rem;
+        border-top: 1px solid #000;
+        width: 78mm;
+        padding-top: 0.25rem;
+        text-align: center;
+      }
+
+      @media (max-width: 900px) {
+        .sheet,
+        .toolbar {
+          width: calc(100vw - 1rem);
+        }
+
+        .sheet {
+          min-height: auto;
+          padding: 1rem;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+
+        .toolbar {
+          display: none;
+        }
+
+        .sheet {
+          width: auto;
+          min-height: auto;
+          margin: 0;
+          box-shadow: none;
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <a class="btn" href="{{ url_for('main.admin_request_detail', req_id=zayavka.kod) }}">К карточке заявки</a>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn" onclick="window.print()">Печать / PDF</button>
+      </div>
+    </div>
+
+    <main class="sheet">
+      <header class="head">
+        <div>
+          <h1 class="title">Документ объявления №{{ zayavka.kod }}</h1>
+          <p class="subtitle">Сформировано: {{ generated_at.strftime('%d.%m.%Y %H:%M') }}</p>
+        </div>
+        <div>
+          <p class="field"><span class="field-label">Статус заявки:</span> <strong>{{ zayavka.status }}</strong></p>
+          <p class="field"><span class="field-label">Дата заявки:</span> {{ zayavka.data_sozdaniya.strftime('%d.%m.%Y') }}</p>
+        </div>
+      </header>
+
+      <section class="section">
+        <h2 class="section-title">Клиент</h2>
+        <div class="section-content grid">
+          <p class="field"><span class="field-label">ФИО:</span> {{ zayavka.klient.fio }}</p>
+          <p class="field"><span class="field-label">Телефон:</span> {{ zayavka.klient.telefon }}</p>
+          <p class="field"><span class="field-label">Email:</span> {{ zayavka.klient.email or '-' }}</p>
+          <p class="field"><span class="field-label">Паспорт:</span> {{ zayavka.klient.pasport }}</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Объект недвижимости</h2>
+        <div class="section-content grid">
+          <p class="field"><span class="field-label">Адрес:</span> {{ zayavka.kvartira.adres }}</p>
+          <p class="field"><span class="field-label">Параметры:</span> {{ zayavka.kvartira.kolvo_komnat }} комн., {{ zayavka.kvartira.ploshad }} м²</p>
+          <p class="field"><span class="field-label">Этаж:</span> {{ zayavka.kvartira.etazh }}/{{ zayavka.kvartira.kolvo_etazhey_doma }}</p>
+          <p class="field"><span class="field-label">Состояние:</span> {{ zayavka.kvartira.sostoyanie }}</p>
+          <p class="field"><span class="field-label">Балкон:</span> {{ zayavka.kvartira.balkon_label }}</p>
+          <p class="field"><span class="field-label">Описание:</span> {{ zayavka.kvartira.opisanie or '-' }}</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Юридическая информация</h2>
+        <div class="section-content grid">
+          <p class="field"><span class="field-label">Тип собственности:</span> {{ yurid_info.tip_sobstvennosti if yurid_info else '-' }}</p>
+          <p class="field"><span class="field-label">Документ:</span> {{ yurid_info.tip_dokumenta_pravoobladaniya if yurid_info else '-' }}</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Площадки публикации</h2>
+        <div class="section-content">
+          <table>
+            <thead>
+              <tr>
+                <th>Площадка</th>
+                <th>Стоимость размещения</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in tochki %}
+              <tr>
+                <td>{{ t.nazvanie_ploshadki }}</td>
+                <td>{{ t.cena_razmeshcheniya }} ₽</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="2">Площадки не выбраны</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <p class="sum"><strong>Итого публикация:</strong> {{ total_cost }} ₽</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Финальная оценка и комментарии</h2>
+        <div class="section-content grid">
+          <p class="field"><span class="field-label">Оценка:</span> <strong>{{ '{:,d}'.format(summa) }} ₽</strong></p>
+          <p class="field"><span class="field-label">Цена за м²:</span> {{ '{:,d}'.format(stoimost_za_m2) }} ₽</p>
+          <p class="field"><span class="field-label">Комментарий заявки:</span> {{ zayavka.kommentarij or '-' }}</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div>
+          <div class="signature">Агент / Ответственный</div>
+        </div>
+        <div>
+          <div class="signature">Клиент</div>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>

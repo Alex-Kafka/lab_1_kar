@@ -1,0 +1,107 @@
+{% extends "admin/base.html" %}
+{% block title %}Заявка #{{ zayavka.kod }}{% endblock %}
+{% block page_title %}Заявка #{{ zayavka.kod }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 mb-0">Заявка #{{ zayavka.kod }}</h2>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('main.zayavka_document', zayavka_id=zayavka.kod) }}" class="btn btn-primary"><i class="bi bi-file-earmark-text"></i> Документ A4</a>
+    <a href="{{ url_for('main.admin_request_edit', req_id=zayavka.kod) }}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Изменить</a>
+    <form action="{{ url_for('main.admin_request_delete', req_id=zayavka.kod) }}" method="post" onsubmit="return confirm('Удалить заявку?');">
+      <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Удалить</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="mb-3">Клиент</h5>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">ФИО</dt>
+          <dd class="col-sm-8"><a href="{{ url_for('main.admin_client_detail', client_id=zayavka.klient.kod) }}">{{ zayavka.klient.fio }}</a></dd>
+          <dt class="col-sm-4">Телефон</dt>
+          <dd class="col-sm-8">{{ zayavka.klient.telefon }}</dd>
+          <dt class="col-sm-4">Email</dt>
+          <dd class="col-sm-8">{{ zayavka.klient.email or '-' }}</dd>
+          <dt class="col-sm-4">Паспорт</dt>
+          <dd class="col-sm-8">{{ zayavka.klient.pasport }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="mb-3">Квартира</h5>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Адрес</dt>
+          <dd class="col-sm-8"><a href="{{ url_for('main.admin_apartment_detail', apt_id=zayavka.kvartira.kod) }}">{{ zayavka.kvartira.adres }}</a></dd>
+          <dt class="col-sm-4">Параметры</dt>
+          <dd class="col-sm-8">{{ zayavka.kvartira.kolvo_komnat }} комн., {{ zayavka.kvartira.ploshad }} м², {{ zayavka.kvartira.etazh }}/{{ zayavka.kvartira.kolvo_etazhey_doma }} этаж</dd>
+          <dt class="col-sm-4">Оценка</dt>
+          <dd class="col-sm-8"><strong>{{ '{:,d}'.format(summa) }} ₽</strong> ({{ '{:,d}'.format(stoimost_za_m2) }} ₽/м²)</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="mb-3">Статус заявки</h5>
+        <p class="mb-1"><span class="badge badge-soft">{{ zayavka.status }}</span></p>
+        <p class="mb-2 text-muted">Дата создания: {{ zayavka.data_sozdaniya.strftime('%d.%m.%Y') }}</p>
+        <p class="mb-0"><strong>Комментарий:</strong> {{ zayavka.kommentarij or '-' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="mb-3">Юридическая информация</h5>
+        {% if yurid_info %}
+        <p class="mb-2"><strong>Тип собственности:</strong> {{ yurid_info.tip_sobstvennosti }}</p>
+        <p class="mb-0"><strong>Документ:</strong> {{ yurid_info.tip_dokumenta_pravoobladaniya }}</p>
+        {% else %}
+        <p class="text-muted mb-0">Не заполнено</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header bg-transparent border-0 pt-3 pb-0 d-flex justify-content-between">
+    <h5 class="mb-0">Точки публикации</h5>
+    <span class="text-muted">Итого: {{ total_cost }} ₽</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Площадка</th>
+          <th>Цена</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in points %}
+        <tr>
+          <td>{{ p.nazvanie_ploshadki }}</td>
+          <td>{{ p.cena_razmeshcheniya }} ₽</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="2" class="text-center text-muted py-4">Площадки не выбраны</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

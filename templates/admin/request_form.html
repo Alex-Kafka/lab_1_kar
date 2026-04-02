@@ -1,0 +1,51 @@
+{% extends "admin/base.html" %}
+{% block title %}Редактирование заявки #{{ zayavka.kod }}{% endblock %}
+{% block page_title %}Редактирование заявки #{{ zayavka.kod }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <form method="post" class="row g-3">
+          <div class="col-12">
+            <label for="status" class="form-label">Статус заявки *</label>
+            <select class="form-select" id="status" name="status" required>
+              <option value="Активна" {% if zayavka.status == 'Активна' %}selected{% endif %}>Активна</option>
+              <option value="Завершена" {% if zayavka.status == 'Завершена' %}selected{% endif %}>Завершена</option>
+              <option value="Отменена" {% if zayavka.status == 'Отменена' %}selected{% endif %}>Отменена</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label for="kommentarij" class="form-label">Комментарий</label>
+            <textarea class="form-control" id="kommentarij" name="kommentarij" rows="4">{{ zayavka.kommentarij or '' }}</textarea>
+          </div>
+          <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a href="{{ url_for('main.admin_request_detail', req_id=zayavka.kod) }}" class="btn btn-outline-secondary">Отмена</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="mb-3">Сводка по заявке</h5>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Клиент</dt>
+          <dd class="col-sm-8">{{ zayavka.klient.fio }}</dd>
+          <dt class="col-sm-4">Телефон</dt>
+          <dd class="col-sm-8">{{ zayavka.klient.telefon }}</dd>
+          <dt class="col-sm-4">Квартира</dt>
+          <dd class="col-sm-8">{{ zayavka.kvartira.adres }}</dd>
+          <dt class="col-sm-4">Комнат</dt>
+          <dd class="col-sm-8">{{ zayavka.kvartira.kolvo_komnat }}</dd>
+          <dt class="col-sm-4">Создана</dt>
+          <dd class="col-sm-8">{{ zayavka.data_sozdaniya.strftime('%d.%m.%Y') }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

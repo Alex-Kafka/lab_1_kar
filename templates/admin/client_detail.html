@@ -1,0 +1,87 @@
+{% extends "admin/base.html" %}
+{% block title %}Клиент {{ klient.fio }}{% endblock %}
+{% block page_title %}Карточка клиента{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 mb-0">{{ klient.fio }}</h2>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('main.admin_client_edit', client_id=klient.kod) }}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Изменить</a>
+    <form action="{{ url_for('main.admin_client_delete', client_id=klient.kod) }}" method="post" onsubmit="return confirm('Удалить клиента?');">
+      <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Удалить</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Телефон</dt>
+          <dd class="col-sm-8">{{ klient.telefon }}</dd>
+          <dt class="col-sm-4">Email</dt>
+          <dd class="col-sm-8">{{ klient.email or '-' }}</dd>
+          <dt class="col-sm-4">Паспорт</dt>
+          <dd class="col-sm-8">{{ klient.pasport }}</dd>
+          <dt class="col-sm-4">Заявок</dt>
+          <dd class="col-sm-8"><span class="badge badge-soft">{{ klient.kvartiry_count() }}</span></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="mb-3">Последние заявки клиента</h5>
+        <ul class="list-group list-group-flush">
+          {% for z in zayavki[:5] %}
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <a href="{{ url_for('main.admin_request_detail', req_id=z.kod) }}">Заявка #{{ z.kod }}</a>
+              <div class="small text-muted">{{ z.kvartira.adres }}</div>
+            </div>
+            <span class="badge text-bg-light">{{ z.status }}</span>
+          </li>
+          {% else %}
+          <li class="list-group-item px-0 text-muted">У клиента пока нет заявок.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header bg-transparent border-0 pt-3 pb-0">
+    <h5 class="mb-0">Квартиры клиента</h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Адрес</th>
+          <th>Комнат</th>
+          <th>Площадь</th>
+          <th>Этаж</th>
+          <th>Статус заявки</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for z in zayavki %}
+        <tr>
+          <td><a href="{{ url_for('main.admin_apartment_detail', apt_id=z.kvartira.kod) }}">{{ z.kvartira.adres }}</a></td>
+          <td>{{ z.kvartira.kolvo_komnat }}</td>
+          <td>{{ z.kvartira.ploshad }} м²</td>
+          <td>{{ z.kvartira.etazh }}/{{ z.kvartira.kolvo_etazhey_doma }}</td>
+          <td><span class="badge badge-soft">{{ z.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="text-center text-muted py-4">Квартиры отсутствуют</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

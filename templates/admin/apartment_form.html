@@ -1,0 +1,133 @@
+{% extends "admin/base.html" %}
+{% block title %}{% if kvartira %}Редактирование квартиры{% else %}Новая квартира{% endif %}{% endblock %}
+{% block page_title %}{% if kvartira %}Редактирование квартиры{% else %}Новая квартира{% endif %}{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const gorodSel = document.getElementById('kod_goroda');
+    const rajonSel = document.getElementById('kod_rajona');
+
+    {% if kvartira %}
+    const selectedGorod = {{ kvartira.ulitsa.rajon.kod_goroda }};
+    const selectedRajon = {{ kvartira.ulitsa.kod_rajona }};
+    const selectedUlica = {{ kvartira.kod_ulicy }};
+    window.preselectedUlica = selectedUlica;
+    gorodSel.value = String(selectedGorod);
+    updateRajony(selectedRajon);
+    {% endif %}
+
+    gorodSel.addEventListener('change', () => updateRajony(null));
+    rajonSel.addEventListener('change', () => updateUlicy(null));
+  });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <form method="post" class="row g-3">
+      <div class="col-12">
+        <h5 class="mb-1">Адрес и характеристики</h5>
+        <p class="text-muted small mb-0">Поля со звёздочкой обязательны</p>
+      </div>
+
+      <div class="col-lg-4">
+        <label for="kod_goroda" class="form-label">Город *</label>
+        <select class="form-select" id="kod_goroda" name="kod_goroda" required>
+          <option value="">Выберите город</option>
+          {% for g in gorody %}
+          <option value="{{ g.kod }}">{{ g.nazvanie }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-4">
+        <label for="kod_rajona" class="form-label">Район *</label>
+        <select class="form-select" id="kod_rajona" name="kod_rajona" required>
+          <option value="">Выберите район</option>
+        </select>
+      </div>
+      <div class="col-lg-4">
+        <label for="kod_ulicy" class="form-label">Улица *</label>
+        <select class="form-select" id="kod_ulicy" name="kod_ulicy" required>
+          <option value="">Выберите улицу</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label for="kolvo_komnat" class="form-label">Комнат *</label>
+        <input type="number" min="1" class="form-control" id="kolvo_komnat" name="kolvo_komnat" value="{{ kvartira.kolvo_komnat if kvartira else '' }}" required />
+      </div>
+      <div class="col-md-3">
+        <label for="ploshad" class="form-label">Площадь, м² *</label>
+        <input type="number" step="0.01" min="1" class="form-control" id="ploshad" name="ploshad" value="{{ kvartira.ploshad if kvartira else '' }}" required />
+      </div>
+      <div class="col-md-3">
+        <label for="etazh" class="form-label">Этаж *</label>
+        <input type="number" min="1" class="form-control" id="etazh" name="etazh" value="{{ kvartira.etazh if kvartira else '' }}" required />
+      </div>
+      <div class="col-md-3">
+        <label for="kolvo_etazhey_doma" class="form-label">Этажей в доме *</label>
+        <input type="number" min="1" class="form-control" id="kolvo_etazhey_doma" name="kolvo_etazhey_doma" value="{{ kvartira.kolvo_etazhey_doma if kvartira else '' }}" required />
+      </div>
+
+      <div class="col-md-4">
+        <label for="balkon" class="form-label">Балкон</label>
+        <select class="form-select" id="balkon" name="balkon">
+          <option value="1" {% if kvartira and kvartira.balkon %}selected{% endif %}>Есть</option>
+          <option value="0" {% if kvartira and not kvartira.balkon %}selected{% endif %}>Нет</option>
+        </select>
+      </div>
+      <div class="col-md-8">
+        <label for="sostoyanie" class="form-label">Состояние *</label>
+        <select class="form-select" id="sostoyanie" name="sostoyanie" required>
+          {% set val = kvartira.sostoyanie if kvartira else '' %}
+          <option value="">Выберите состояние</option>
+          <option value="Требует ремонта" {% if val == 'Требует ремонта' %}selected{% endif %}>Требует ремонта</option>
+          <option value="Хорошее" {% if val == 'Хорошее' %}selected{% endif %}>Хорошее</option>
+          <option value="Отличное" {% if val == 'Отличное' %}selected{% endif %}>Отличное</option>
+          <option value="Евроремонт" {% if val == 'Евроремонт' %}selected{% endif %}>Евроремонт</option>
+        </select>
+      </div>
+
+      <div class="col-12">
+        <label for="opisanie" class="form-label">Описание</label>
+        <textarea class="form-control" id="opisanie" name="opisanie" rows="3">{{ kvartira.opisanie if kvartira else '' }}</textarea>
+      </div>
+
+      <div class="col-12 mt-2">
+        <h5 class="mb-1">Юридическая информация</h5>
+      </div>
+
+      <div class="col-md-6">
+        <label for="tip_sobstvennosti" class="form-label">Тип собственности *</label>
+        {% set own = kvartira.yuridicheskaya_info.tip_sobstvennosti if kvartira and kvartira.yuridicheskaya_info else '' %}
+        <select id="tip_sobstvennosti" name="tip_sobstvennosti" class="form-select" required>
+          <option value="">Выберите тип</option>
+          {% for item in ownership_types %}
+          <option value="{{ item }}" {% if own == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label for="tip_dokumenta" class="form-label">Документ правообладания *</label>
+        {% set doc = kvartira.yuridicheskaya_info.tip_dokumenta_pravoobladaniya if kvartira and kvartira.yuridicheskaya_info else '' %}
+        <select id="tip_dokumenta" name="tip_dokumenta" class="form-select" required>
+          <option value="">Выберите документ</option>
+          {% for item in doc_types %}
+          <option value="{{ item }}" {% if doc == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 d-flex gap-2 pt-2">
+        <button type="submit" class="btn btn-primary">
+          {% if kvartira %}Сохранить изменения{% else %}Добавить квартиру{% endif %}
+        </button>
+        <a href="{{ url_for('main.admin_apartments') }}" class="btn btn-outline-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

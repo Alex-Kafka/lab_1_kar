@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Площадки публикации{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Выбор площадок публикации</h1>
+  <p class="muted">Отметьте площадки, где размещается объект.</p>
+
+  <form method="post" action="{{ url_for('main.zayavka_platforms', zayavka_id=zayavka.kod) }}">
+    <div class="grid cols-2" style="margin-top:.6rem;">
+      {% for name, cost in platforms %}
+      <label style="display:flex;align-items:center;gap:.6rem;border:1px solid #d8cfc0;border-radius:12px;padding:.7rem .8rem;background:#fff;">
+        <input type="checkbox" name="platform" value="{{ name }}" style="width:auto;" {% if name in selected_platforms %}checked{% endif %} />
+        <span style="flex:1;">{{ name }}</span>
+        <span class="pill">{{ cost }} ₽</span>
+      </label>
+      {% endfor %}
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn">Сохранить площадки</button>
+      <a href="{{ url_for('main.zayavka_cost', zayavka_id=zayavka.kod) }}" class="btn ghost">Назад</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

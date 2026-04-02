@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}RealEstateDB{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>RealEstateDB</h1>
+  <p class="muted">Панель управления агентством недвижимости.</p>
+
+  <div class="grid cols-2" style="margin-top:.8rem;">
+    <a href="{{ url_for('main.zayavka_new') }}" class="btn">Создать заявку</a>
+    <a href="{{ url_for('main.index') }}" class="btn ghost">Открыть дашборд</a>
+  </div>
+</div>
+{% endblock %}

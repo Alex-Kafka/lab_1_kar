@@ -1,0 +1,81 @@
+{% extends "admin/base.html" %}
+{% block title %}Заявки{% endblock %}
+{% block page_title %}Заявки{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 mb-0">Список заявок</h2>
+  <a href="{{ url_for('main.zayavka_new') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> Новая заявка
+  </a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('main.admin_requests') }}" class="btn btn-outline-primary {% if not status_filter %}active{% endif %}">Все</a>
+    <a href="{{ url_for('main.admin_requests', status='Активна') }}" class="btn btn-outline-primary {% if status_filter == 'Активна' %}active{% endif %}">Активные</a>
+    <a href="{{ url_for('main.admin_requests', status='Завершена') }}" class="btn btn-outline-primary {% if status_filter == 'Завершена' %}active{% endif %}">Завершённые</a>
+    <a href="{{ url_for('main.admin_requests', status='Отменена') }}" class="btn btn-outline-primary {% if status_filter == 'Отменена' %}active{% endif %}">Отменённые</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Клиент</th>
+          <th>Квартира</th>
+          <th>Дата</th>
+          <th>Статус</th>
+          <th class="text-end">Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for z in zayavki.items %}
+        <tr>
+          <td>#{{ z.kod }}</td>
+          <td>{{ z.klient.fio }}</td>
+          <td>{{ z.kvartira.adres }}</td>
+          <td>{{ z.data_sozdaniya.strftime('%d.%m.%Y') }}</td>
+          <td><span class="badge badge-soft">{{ z.status }}</span></td>
+          <td class="text-end">
+            <a href="{{ url_for('main.admin_request_detail', req_id=z.kod) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+            <a href="{{ url_for('main.admin_request_edit', req_id=z.kod) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+            <form action="{{ url_for('main.admin_request_delete', req_id=z.kod) }}" method="post" class="d-inline" onsubmit="return confirm('Удалить заявку?');">
+              <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">Заявки не найдены</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if zayavki.pages > 1 %}
+<nav class="mt-3">
+  <ul class="pagination justify-content-center mb-0">
+    {% if zayavki.has_prev %}
+    <li class="page-item"><a class="page-link" href="{{ url_for('main.admin_requests', page=zayavki.prev_num, status=status_filter) }}">Назад</a></li>
+    {% endif %}
+    {% for page_num in zayavki.iter_pages() %}
+      {% if page_num %}
+        {% if page_num == zayavki.page %}
+        <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+        {% else %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('main.admin_requests', page=page_num, status=status_filter) }}">{{ page_num }}</a></li>
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    {% if zayavki.has_next %}
+    <li class="page-item"><a class="page-link" href="{{ url_for('main.admin_requests', page=zayavki.next_num, status=status_filter) }}">Далее</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

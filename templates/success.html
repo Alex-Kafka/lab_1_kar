@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Заявка завершена{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Заявка оформлена</h1>
+  <p>Заявка #{{ zayavka.kod }} переведена в статус <strong>«Завершена»</strong>.</p>
+  <p class="muted">Площадки публикации и юридические данные сохранены в БД.</p>
+  <div class="actions">
+    <a href="{{ url_for('main.admin_request_detail', req_id=zayavka.kod) }}" class="btn">Открыть карточку заявки</a>
+    <a href="{{ url_for('main.zayavka_document', zayavka_id=zayavka.kod) }}" class="btn alt">Открыть документ A4</a>
+    <a href="{{ url_for('main.zayavka_new') }}" class="btn ghost">Создать новую заявку</a>
+  </div>
+</div>
+{% endblock %}

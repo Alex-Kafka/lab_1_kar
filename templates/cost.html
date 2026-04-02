@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Расчёт стоимости{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Предварительный расчёт стоимости</h1>
+  <p class="muted">{{ zayavka.kvartira.kolvo_komnat }} комн., {{ zayavka.kvartira.ploshad }} м², {{ zayavka.kvartira.adres }}</p>
+
+  <div class="grid cols-2" style="margin-top:.8rem;">
+    <div class="card" style="padding:1rem;">
+      <p class="muted">Оценка объекта</p>
+      <h2>{{ '{:,d}'.format(summa) }} ₽</h2>
+    </div>
+    <div class="card" style="padding:1rem;">
+      <p class="muted">Оценка за 1 м²</p>
+      <h2>{{ '{:,d}'.format(stoimost_za_m2) }} ₽/м²</h2>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a href="{{ url_for('main.zayavka_similar', zayavka_id=zayavka.kod) }}" class="btn ghost">Посмотреть похожие квартиры</a>
+    <form method="post" action="{{ url_for('main.zayavka_decision', zayavka_id=zayavka.kod) }}">
+      <input type="hidden" name="action" value="agree" />
+      <button type="submit" class="btn">Продолжить к публикации</button>
+    </form>
+    <form method="post" action="{{ url_for('main.zayavka_decision', zayavka_id=zayavka.kod) }}">
+      <input type="hidden" name="action" value="refuse" />
+      <button type="submit" class="btn alt">Отменить заявку</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

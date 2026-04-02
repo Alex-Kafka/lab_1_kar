@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Новая заявка{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Создание заявки</h1>
+  <p class="muted">Выберите существующих клиента и квартиру из базы данных.</p>
+
+  <form method="post" action="{{ url_for('main.zayavka_new') }}" class="grid">
+    <div class="section">
+      <h2>Клиент</h2>
+      <label for="kod_klienta">Существующий клиент *</label>
+      <select name="kod_klienta" id="kod_klienta" required>
+        <option value="">Выберите клиента</option>
+        {% for k in klients %}
+        <option value="{{ k.kod }}">
+          #{{ k.kod }} · {{ k.fio }} · {{ k.telefon }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="section">
+      <h2>Квартира</h2>
+      <label for="kod_kvartiry">Существующая квартира *</label>
+      <select name="kod_kvartiry" id="kod_kvartiry" required>
+        <option value="">Выберите квартиру</option>
+        {% for kv in kvartiry %}
+        <option value="{{ kv.kod }}">
+          #{{ kv.kod }} · {{ kv.adres }} · {{ kv.kolvo_komnat }} комн. · {{ kv.ploshad }} м² · этаж {{ kv.etazh }}/{{ kv.kolvo_etazhey_doma }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="section">
+      <h2>Комментарий</h2>
+      <label for="kommentarij">Комментарий к заявке</label>
+      <textarea id="kommentarij" name="kommentarij" placeholder="Необязательно"></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn">Сохранить заявку</button>
+      <a href="{{ url_for('main.index') }}" class="btn ghost">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Панель управления{% endblock %}</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Literata:opsz,wght@7..72,600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f1ede4;
+        --panel: #fefcf8;
+        --line: #d8cfc0;
+        --text: #232628;
+        --muted: #70767f;
+        --accent: #b34b2f;
+        --accent-2: #21566d;
+        --ok: #237857;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at 10% -10%, rgba(33, 86, 109, 0.13), transparent 42%),
+          radial-gradient(circle at 100% 0%, rgba(179, 75, 47, 0.12), transparent 36%),
+          linear-gradient(140deg, #f4eee3 0%, #ede6d9 45%, #ece2d0 100%);
+        color: var(--text);
+        font-family: 'Manrope', sans-serif;
+      }
+
+      .layout {
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        background: #1e2a2f;
+        color: #f2f4f6;
+        min-height: 100vh;
+        padding: 1.2rem 1rem;
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .brand-title {
+        font-family: 'Literata', serif;
+        font-size: 1.4rem;
+        margin-bottom: 0.3rem;
+      }
+
+      .brand-sub {
+        color: #b7c4c8;
+        font-size: 0.82rem;
+        margin-bottom: 1.2rem;
+      }
+
+      .menu-label {
+        color: #9eb0b7;
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin: 1rem 0 0.5rem;
+      }
+
+      .sidebar .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #e4ecef;
+        border-radius: 10px;
+        padding: 0.55rem 0.7rem;
+        margin-bottom: 0.2rem;
+      }
+
+      .sidebar .nav-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .sidebar .nav-link.active {
+        background: linear-gradient(90deg, rgba(179, 75, 47, 0.85), rgba(33, 86, 109, 0.85));
+        color: #fff;
+      }
+
+      .main {
+        padding: 1.1rem;
+      }
+
+      .top {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--panel);
+        padding: 0.8rem 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+
+      .page-title {
+        font-family: 'Literata', serif;
+        font-size: 1.25rem;
+        margin: 0;
+      }
+
+      .soft-card,
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--panel);
+      }
+
+      .card {
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.04);
+      }
+
+      .btn {
+        border-radius: 10px;
+        font-weight: 600;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .btn-outline-primary {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .btn-outline-primary:hover,
+      .btn-outline-primary.active {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .table > :not(caption) > * > * {
+        vertical-align: middle;
+      }
+
+      .table thead th {
+        font-size: 0.8rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+        border-bottom-color: #dad1c1;
+      }
+
+      .badge-soft {
+        background: #ece4d6;
+        color: #373d42;
+      }
+
+      @media (max-width: 992px) {
+        .sidebar {
+          min-height: auto;
+        }
+
+        .top {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.6rem;
+        }
+      }
+    </style>
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body>
+    <div class="container-fluid layout">
+      <div class="row g-0">
+        <aside class="col-lg-2 col-md-3 sidebar">
+          <div class="brand-title">RealEstateDB</div>
+          <div class="brand-sub">Панель агентства недвижимости</div>
+
+          <div class="menu-label">Обзор</div>
+          <nav class="nav flex-column">
+            <a
+              href="{{ url_for('main.index') }}"
+              class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}"
+            >
+              <i class="bi bi-speedometer2"></i> Дашборд
+            </a>
+            <a
+              href="{{ url_for('main.admin_reports') }}"
+              class="nav-link {% if 'reports' in request.endpoint %}active{% endif %}"
+            >
+              <i class="bi bi-bar-chart-line"></i> Отчёты
+            </a>
+          </nav>
+
+          <div class="menu-label">Сущности</div>
+          <nav class="nav flex-column">
+            <a
+              href="{{ url_for('main.admin_clients') }}"
+              class="nav-link {% if 'client' in request.endpoint %}active{% endif %}"
+            >
+              <i class="bi bi-people"></i> Клиенты
+            </a>
+            <a
+              href="{{ url_for('main.admin_apartments') }}"
+              class="nav-link {% if 'apartment' in request.endpoint %}active{% endif %}"
+            >
+              <i class="bi bi-buildings"></i> Квартиры
+            </a>
+            <a
+              href="{{ url_for('main.admin_requests') }}"
+              class="nav-link {% if 'request' in request.endpoint %}active{% endif %}"
+            >
+              <i class="bi bi-card-checklist"></i> Заявки
+            </a>
+          </nav>
+
+          <div class="menu-label">Действия</div>
+          <nav class="nav flex-column">
+            <a href="{{ url_for('main.zayavka_new') }}" class="nav-link">
+              <i class="bi bi-plus-circle"></i> Новая заявка
+            </a>
+          </nav>
+        </aside>
+
+        <main class="col-lg-10 col-md-9 main">
+          <div class="top">
+            <p class="page-title">{% block page_title %}Панель управления{% endblock %}</p>
+            <div class="d-flex align-items-center gap-2">
+              <span class="text-muted small" id="current-date"></span>
+              <a href="{{ url_for('main.zayavka_new') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle"></i> Создать заявку
+              </a>
+            </div>
+          </div>
+
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div
+                  class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show"
+                  role="alert"
+                >
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const dateEl = document.getElementById('current-date');
+        if (dateEl) {
+          dateEl.textContent = new Date().toLocaleDateString('ru-RU', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          });
+        }
+      });
+
+      function updateRajony(selectedRajon) {
+        const gorodSelect = document.getElementById('kod_goroda');
+        const rajonSelect = document.getElementById('kod_rajona');
+        if (!gorodSelect || !rajonSelect) return;
+
+        const gorodId = gorodSelect.value;
+        rajonSelect.innerHTML = '<option value="">Выберите район</option>';
+
+        const ulicaSelect = document.getElementById('kod_ulicy');
+        if (ulicaSelect) {
+          ulicaSelect.innerHTML = '<option value="">Выберите улицу</option>';
+        }
+
+        if (!gorodId) return;
+
+        fetch(`/api/rajony/${gorodId}`)
+          .then((r) => r.json())
+          .then((rows) => {
+            rows.forEach((row) => {
+              const opt = document.createElement('option');
+              opt.value = row.kod;
+              opt.textContent = row.nazvanie;
+              if (selectedRajon && Number(selectedRajon) === Number(row.kod)) {
+                opt.selected = true;
+              }
+              rajonSelect.appendChild(opt);
+            });
+            if (selectedRajon) {
+              updateUlicy(window.preselectedUlica || null);
+            }
+          });
+      }
+
+      function updateUlicy(selectedUlica) {
+        const rajonSelect = document.getElementById('kod_rajona');
+        const ulicaSelect = document.getElementById('kod_ulicy');
+        if (!rajonSelect || !ulicaSelect) return;
+
+        const rajonId = rajonSelect.value;
+        ulicaSelect.innerHTML = '<option value="">Выберите улицу</option>';
+
+        if (!rajonId) return;
+
+        fetch(`/api/ulicy/${rajonId}`)
+          .then((r) => r.json())
+          .then((rows) => {
+            rows.forEach((row) => {
+              const opt = document.createElement('option');
+              opt.value = row.kod;
+              opt.textContent = row.nazvanie;
+              if (selectedUlica && Number(selectedUlica) === Number(row.kod)) {
+                opt.selected = true;
+              }
+              ulicaSelect.appendChild(opt);
+            });
+          });
+      }
+    </script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

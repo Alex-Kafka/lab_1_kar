@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block title %}{% if klient %}Редактирование клиента{% else %}Новый клиент{% endif %}{% endblock %}
+{% block page_title %}{% if klient %}Редактирование клиента{% else %}Новый клиент{% endif %}{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-xl-7 col-lg-9">
+    <div class="card">
+      <div class="card-body">
+        <form method="post" class="row g-3">
+          <div class="col-12">
+            <label for="fio" class="form-label">ФИО клиента *</label>
+            <input type="text" class="form-control" id="fio" name="fio" value="{{ klient.fio if klient else '' }}" required />
+          </div>
+          <div class="col-md-6">
+            <label for="telefon" class="form-label">Телефон *</label>
+            <input type="tel" class="form-control" id="telefon" name="telefon" value="{{ klient.telefon if klient else '' }}" required />
+          </div>
+          <div class="col-md-6">
+            <label for="pasport" class="form-label">Паспорт *</label>
+            <input type="text" class="form-control" id="pasport" name="pasport" value="{{ klient.pasport if klient else '' }}" required />
+          </div>
+          <div class="col-12">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="email" name="email" value="{{ klient.email if klient else '' }}" />
+          </div>
+
+          <div class="col-12 d-flex gap-2 pt-2">
+            <button type="submit" class="btn btn-primary">
+              {% if klient %}Сохранить изменения{% else %}Добавить клиента{% endif %}
+            </button>
+            <a href="{{ url_for('main.admin_clients') }}" class="btn btn-outline-secondary">Отмена</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

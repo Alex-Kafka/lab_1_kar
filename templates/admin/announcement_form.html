@@ -1,0 +1,108 @@
+{% extends "admin/base.html" %} {% block title %}Редактирование объявления #{{
+ob.kod }}{% endblock %} {% block content %}
+<h2>
+  <i class="bi bi-pencil-square"></i> Редактирование объявления #{{ ob.kod }}
+</h2>
+
+<div class="row mt-4">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-3">
+            <label for="zagolovok" class="form-label">Заголовок *</label>
+            <input
+              type="text"
+              class="form-control"
+              id="zagolovok"
+              name="zagolovok"
+              value="{{ ob.zagolovok }}"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label for="tekst" class="form-label">Текст объявления *</label>
+            <textarea
+              class="form-control"
+              id="tekst"
+              name="tekst"
+              rows="6"
+              required
+            >
+{{ ob.tekst }}</textarea
+            >
+          </div>
+
+          <div class="mb-3">
+            <label for="status" class="form-label">Статус *</label>
+            <select class="form-select" id="status" name="status" required>
+              <option
+                value="Черновик"
+                {%
+                if
+                ob.status=""
+                ="Черновик"
+                %}selected{%
+                endif
+                %}
+              >
+                Черновик
+              </option>
+              <option
+                value="Опубликовано"
+                {%
+                if
+                ob.status=""
+                ="Опубликовано"
+                %}selected{%
+                endif
+                %}
+              >
+                Опубликовано
+              </option>
+            </select>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary">
+              Сохранить изменения
+            </button>
+            <a
+              href="{{ url_for('main.admin_announcement_detail', ad_id=ob.kod) }}"
+              class="btn btn-secondary"
+              >Отмена</a
+            >
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        <h5>Информация</h5>
+      </div>
+      <div class="card-body">
+        <dl class="row">
+          <dt class="col-sm-6">ID:</dt>
+          <dd class="col-sm-6">#{{ ob.kod }}</dd>
+
+          <dt class="col-sm-6">Заявка:</dt>
+          <dd class="col-sm-6">
+            <a
+              href="{{ url_for('main.admin_request_detail', req_id=ob.kod_zayavki) }}"
+            >
+              #{{ ob.kod_zayavki }}
+            </a>
+          </dd>
+
+          <dt class="col-sm-6">Создано:</dt>
+          <dd class="col-sm-6">{{ ob.data_sozdaniya.strftime('%d.%m.%Y') }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

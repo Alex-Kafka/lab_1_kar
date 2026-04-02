@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Похожие квартиры{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Похожие квартиры</h1>
+  <p class="muted">Подборка в том же районе и с близким количеством комнат.</p>
+
+  {% if similar %}
+  <ul class="list-clean" style="margin-top:.8rem;">
+    {% for k in similar %}
+    <li>
+      <strong>{{ k.kolvo_komnat }} комн., {{ k.ploshad }} м²</strong><br />
+      {{ k.etazh }}/{{ k.kolvo_etazhey_doma }} этаж · {{ k.adres }}<br />
+      <span class="muted">{{ k.sostoyanie }}{% if k.opisanie %} · {{ k.opisanie }}{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Похожих вариантов не найдено.</p>
+  {% endif %}
+
+  <div class="actions">
+    <a href="{{ url_for('main.zayavka_cost', zayavka_id=zayavka.kod) }}" class="btn ghost">Назад к расчёту</a>
+    <form method="post" action="{{ url_for('main.zayavka_decision', zayavka_id=zayavka.kod) }}">
+      <input type="hidden" name="action" value="agree" />
+      <button type="submit" class="btn">Перейти к площадкам публикации</button>
+    </form>
+    <form method="post" action="{{ url_for('main.zayavka_decision', zayavka_id=zayavka.kod) }}">
+      <input type="hidden" name="action" value="refuse" />
+      <button type="submit" class="btn alt">Отменить заявку</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

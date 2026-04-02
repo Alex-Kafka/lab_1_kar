@@ -1,0 +1,117 @@
+{% extends "admin/base.html" %} {% block title %}Объявление #{{ ob.kod }}{%
+endblock %} {% block content %}
+<div class="row mb-3">
+  <div class="col-md-8">
+    <h2><i class="bi bi-megaphone"></i> {{ ob.zagolovok }}</h2>
+  </div>
+  <div class="col-md-4 text-end">
+    <a
+      href="{{ url_for('main.admin_announcement_edit', ad_id=ob.kod) }}"
+      class="btn btn-warning"
+    >
+      <i class="bi bi-pencil"></i> Редактировать
+    </a>
+    <form
+      action="{{ url_for('main.admin_announcement_delete', ad_id=ob.kod) }}"
+      method="post"
+      style="display: inline"
+      onclick="return confirm('Вы уверены?');"
+    >
+      <button type="submit" class="btn btn-danger">
+        <i class="bi bi-trash"></i> Удалить
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-12">
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5>Информация</h5>
+      </div>
+      <div class="card-body">
+        <dl class="row">
+          <dt class="col-sm-2">ID:</dt>
+          <dd class="col-sm-10">#{{ ob.kod }}</dd>
+
+          <dt class="col-sm-2">Заявка:</dt>
+          <dd class="col-sm-10">
+            <a
+              href="{{ url_for('main.admin_request_detail', req_id=ob.kod_zayavki) }}"
+            >
+              #{{ ob.kod_zayavki }}
+            </a>
+          </dd>
+
+          <dt class="col-sm-2">Статус:</dt>
+          <dd class="col-sm-10">
+            <span
+              class="badge bg-{% if ob.status == 'Опубликовано' %}success{% else %}secondary{% endif %} fs-6"
+            >
+              {{ ob.status }}
+            </span>
+          </dd>
+
+          <dt class="col-sm-2">Дата создания:</dt>
+          <dd class="col-sm-10">
+            {{ ob.data_sozdaniya.strftime('%d.%m.%Y %H:%M:%S') }}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header">
+    <h5>Содержание</h5>
+  </div>
+  <div class="card-body">
+    <h6>{{ ob.zagolovok }}</h6>
+    <p class="text-muted">{{ ob.tekst }}</p>
+  </div>
+</div>
+
+<!-- Размещения -->
+{% if razmeshcheniya %}
+<div class="card mb-4">
+  <div class="card-header">
+    <h5>Размещение на площадках</h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Площадка</th>
+          <th>Дата размещения</th>
+          <th>Статус</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in razmeshcheniya %}
+        <tr>
+          <td>{{ r.tochka.nazvanie_ploshadki }}</td>
+          <td>{{ r.data_razmeshcheniya.strftime('%d.%m.%Y %H:%M') }}</td>
+          <td>
+            <span class="badge bg-success">{{ r.status }}</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+  <i class="bi bi-info-circle"></i> Это объявление ещё не размещено на
+  площадках.
+</div>
+{% endif %}
+
+<div class="mt-3">
+  <a href="{{ url_for('main.admin_announcements') }}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Вернуться к списку
+  </a>
+</div>
+{% endblock %}

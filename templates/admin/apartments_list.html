@@ -1,0 +1,94 @@
+{% extends "admin/base.html" %}
+{% block title %}Квартиры{% endblock %}
+{% block page_title %}Квартиры{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 mb-0">База квартир</h2>
+  <a href="{{ url_for('main.admin_apartment_new') }}" class="btn btn-primary">
+    <i class="bi bi-building-add"></i> Добавить квартиру
+  </a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label for="gorod_filter" class="form-label mb-1">Фильтр по городу</label>
+        <select class="form-select" id="gorod_filter" name="gorod">
+          <option value="">Все города</option>
+          {% for g in gorody %}
+          <option value="{{ g.kod }}" {% if selected_gorod == g.kod %}selected{% endif %}>{{ g.nazvanie }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-outline-primary w-100">Применить</button>
+      </div>
+      <div class="col-md-3">
+        <a href="{{ url_for('main.admin_apartments') }}" class="btn btn-outline-secondary w-100">Сбросить</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Адрес</th>
+          <th>Комнат</th>
+          <th>Площадь</th>
+          <th>Этаж</th>
+          <th>Состояние</th>
+          <th class="text-end">Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for kv in kvartiry.items %}
+        <tr>
+          <td>{{ kv.adres }}</td>
+          <td><span class="badge badge-soft">{{ kv.kolvo_komnat }}</span></td>
+          <td>{{ kv.ploshad }} м²</td>
+          <td>{{ kv.etazh }}/{{ kv.kolvo_etazhey_doma }}</td>
+          <td>{{ kv.sostoyanie }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('main.admin_apartment_detail', apt_id=kv.kod) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+            <a href="{{ url_for('main.admin_apartment_edit', apt_id=kv.kod) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+            <form action="{{ url_for('main.admin_apartment_delete', apt_id=kv.kod) }}" method="post" class="d-inline" onsubmit="return confirm('Удалить квартиру?');">
+              <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">Квартиры не найдены</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if kvartiry.pages > 1 %}
+<nav class="mt-3">
+  <ul class="pagination justify-content-center mb-0">
+    {% if kvartiry.has_prev %}
+    <li class="page-item"><a class="page-link" href="{{ url_for('main.admin_apartments', page=kvartiry.prev_num, gorod=selected_gorod) }}">Назад</a></li>
+    {% endif %}
+    {% for page_num in kvartiry.iter_pages() %}
+      {% if page_num %}
+        {% if page_num == kvartiry.page %}
+        <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+        {% else %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('main.admin_apartments', page=page_num, gorod=selected_gorod) }}">{{ page_num }}</a></li>
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    {% if kvartiry.has_next %}
+    <li class="page-item"><a class="page-link" href="{{ url_for('main.admin_apartments', page=kvartiry.next_num, gorod=selected_gorod) }}">Далее</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}
